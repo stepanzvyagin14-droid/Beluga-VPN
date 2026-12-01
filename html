@@ -1,1 +1,885 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Beluga VPN — Быстро. Безопасно. Без границ.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg: #060814;
+    --bg-soft: #0c1024;
+    --card: rgba(255,255,255,0.03);
+    --card-hover: rgba(255,255,255,0.06);
+    --stroke: rgba(255,255,255,0.08);
+    --stroke-bright: rgba(255,255,255,0.15);
+    --text: #f0f4ff;
+    --muted: #8b96b8;
+    --accent: #4f8cff;
+    --accent-glow: rgba(79,140,255,0.4);
+    --accent-2: #22d3a6;
+    --accent-2-glow: rgba(34,211,166,0.4);
+    --danger: #ff5c7a;
+    --warn: #ffb454;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --shadow: 0 24px 80px rgba(0,0,0,0.5);
+    --font: 'Inter', system-ui, -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
 
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color: transparent;}
+  
+  body{
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Анимированный фон */
+  .bg-orbs {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.5;
+    animation: float 20s infinite ease-in-out;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--accent); top: -200px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 500px; height: 500px; background: var(--accent-2); top: 40%; right: -150px; animation-delay: -5s; }
+  .orb-3 { width: 700px; height: 700px; background: #8250ff; bottom: -300px; left: 30%; animation-delay: -10s; opacity: 0.3; }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -50px) scale(1.1); }
+    66% { transform: translate(-20px, 30px) scale(0.9); }
+  }
+
+  .container { max-width: 1300px; margin: 0 auto; padding: 0 24px; }
+
+  /* ===== HERO / HEADER ===== */
+  .hero {
+    padding: 80px 0 40px;
+    text-align: center;
+    position: relative;
+  }
+  .logo {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-weight: 800; font-size: 28px; letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #fff, #a5bfff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .logo .icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    box-shadow: 0 12px 32px var(--accent-glow);
+    -webkit-background-clip: initial; background-clip: initial;
+  }
+  .logo .icon svg { width: 28px; height: 28px; stroke: #fff; }
+  
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800; letter-spacing: -0.04em; line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 16px; max-width: 600px; margin: 0 auto;
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin: 40px 0 24px;
+    align-items: stretch;
+  }
+  .search-wrap {
+    flex: 1; min-width: 280px; position: relative;
+  }
+  .search-wrap svg {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; stroke: var(--muted); pointer-events: none;
+  }
+  .search-wrap input {
+    width: 100%; padding: 14px 16px 14px 44px;
+    background: var(--card); border: 1px solid var(--stroke);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: inherit; font-size: 15px; outline: none;
+    transition: all 0.2s;
+  }
+  .search-wrap input:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+    background: var(--card-hover);
+  }
+  
+  .stat-badge {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 20px; background: var(--card); border: 1px solid var(--stroke);
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    color: var(--muted); white-space: nowrap;
+  }
+  .stat-badge strong { color: var(--text); font-weight: 700; }
+
+  /* ===== SUBSCRIPTION BOX ===== */
+  .sub-box {
+    background: linear-gradient(135deg, rgba(79,140,255,0.08), rgba(34,211,166,0.05));
+    border: 1px solid rgba(79,140,255,0.2);
+    border-radius: var(--radius); padding: 24px;
+    margin-bottom: 40px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 20px;
+    position: relative; overflow: hidden;
+  }
+  .sub-box::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.5;
+  }
+  .sub-content { flex: 1; min-width: 260px; }
+  .sub-box h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .sub-box p { font-size: 13px; color: var(--muted); }
+  
+  .sub-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: var(--radius-sm); border: none;
+    font-family: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #3b6fe0);
+    color: #fff; box-shadow: 0 8px 24px var(--accent-glow);
+  }
+  .btn-primary:hover { box-shadow: 0 12px 32px var(--accent-glow); transform: translateY(-2px); }
+  
+  .btn-outline {
+    background: rgba(255,255,255,0.04); color: var(--text);
+    border: 1px solid var(--stroke);
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.08); border-color: var(--stroke-bright); }
+  
+  .btn-success { background: linear-gradient(135deg, var(--accent-2), #0e8b63); color: #fff; box-shadow: 0 8px 24px var(--accent-2-glow); }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--accent-2-glow); }
+
+  /* ===== ADD CUSTOM BLOCK ===== */
+  .add-block {
+    background: var(--card); border: 1px solid var(--stroke);
+    border-radius: var(--radius); padding: 20px; margin-bottom: 32px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .add-block input {
+    flex: 1; min-width: 240px; padding: 12px 16px;
+    background: rgba(0,0,0,0.2); border: 1px solid var(--stroke);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: var(--mono); font-size: 13px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-block input:focus { border-color: var(--accent); }
+
+  /* ===== GRID & CARDS ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    margin-bottom: 60px;
+  }
+  
+  .srv {
+    background: var(--card); border: 1px solid var(--stroke);
+    border-radius: var(--radius); padding: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative; overflow: hidden;
+  }
+  .srv::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255,255,255,0.06), transparent 40%);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .srv:hover {
+    transform: translateY(-4px);
+    border-color: var(--stroke-bright);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .srv:hover::before { opacity: 1; }
+  
+  .srv.custom { border-color: rgba(34,211,166,0.3); }
+  .srv.custom:hover { border-color: var(--accent-2); }
+  
+  .srv.glushilka { border-color: rgba(255,92,122,0.3); }
+  .srv.glushilka:hover { border-color: var(--danger); }
+  
+  .srv-badge {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
+  }
+  .badge-custom { background: rgba(34,211,166,0.15); color: var(--accent-2); }
+  .badge-glushilka { background: rgba(255,92,122,0.15); color: var(--danger); }
+
+  .srv-head { display: flex; align-items: center; gap: 14px; }
+  .flag {
+    font-size: 28px; line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+  .srv-name { font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .srv-meta { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+
+  .srv-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+    font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.05em;
+    background: rgba(255,255,255,0.05); color: var(--muted);
+  }
+  .tag.xhttp { background: rgba(79,140,255,0.15); color: #8ab4ff; }
+  .tag.tcp { background: rgba(34,211,166,0.15); color: #5ee6c2; }
+  .tag.ws { background: rgba(255,180,84,0.15); color: var(--warn); }
+  .tag.grpc { background: rgba(130,80,255,0.15); color: #b39dff; }
+
+  .srv-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  
+  .btn-icon {
+    flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--stroke);
+    background: rgba(255,255,255,0.03); color: var(--text); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.08); border-color: var(--stroke-bright); }
+  .btn-icon.ok { background: rgba(34,211,166,0.15); color: var(--accent-2); border-color: rgba(34,211,166,0.3); }
+  
+  .btn-del {
+    flex: 0 0 40px; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,92,122,0.2);
+    background: rgba(255,92,122,0.08); color: var(--danger); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .btn-del:hover { background: rgba(255,92,122,0.15); }
+
+  /* ===== MODAL ===== */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(6,8,20,0.85);
+    backdrop-filter: blur(8px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-bg.open { opacity: 1; pointer-events: auto; }
+  
+  .modal {
+    background: var(--bg-soft); border: 1px solid var(--stroke);
+    border-radius: 24px; padding: 32px; max-width: 420px; width: 100%;
+    text-align: center; box-shadow: var(--shadow);
+    transform: scale(0.95); transition: transform 0.3s;
+  }
+  .modal-bg.open .modal { transform: scale(1); }
+  
+  .modal h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 24px; word-break: break-all; font-family: var(--mono); }
+  
+  #qrcode {
+    background: #fff; padding: 16px; border-radius: 16px;
+    display: inline-block; margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  #qrcode img, #qrcode canvas { display: block; }
+  
+  .modal .btn { width: 100%; margin-bottom: 10px; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    padding: 40px 0; border-top: 1px solid var(--stroke);
+    text-align: center; color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--accent); }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--bg-soft); border: 1px solid var(--stroke-bright);
+    color: var(--text); padding: 14px 24px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 10px; z-index: 200;
+    opacity: 0; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast svg { width: 20px; height: 20px; color: var(--accent-2); }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .srv { animation: fadeUp 0.5s ease backwards; }
+  .srv:nth-child(1) { animation-delay: 0.02s; }
+  .srv:nth-child(2) { animation-delay: 0.04s; }
+  .srv:nth-child(3) { animation-delay: 0.06s; }
+  .srv:nth-child(4) { animation-delay: 0.08s; }
+  .srv:nth-child(5) { animation-delay: 0.10s; }
+  .srv:nth-child(6) { animation-delay: 0.12s; }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="container">
+  <!-- HERO -->
+  <header class="hero">
+    <div class="logo">
+      <div class="icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      Beluga VPN
+    </div>
+    <h1>Твой интернет.<br><span>Без границ и слежки.</span></h1>
+    <p>Шифрование военного уровня, серверы по всему миру и максимальная скорость. Подключение в один клик.</p>
+  </header>
+
+  <!-- SUBSCRIPTION -->
+  <div class="sub-box">
+    <div class="sub-content">
+      <h3>📦 Подписка Beluga VPN</h3>
+      <p>Скопируйте base64-строку для импорта в Happ / v2rayN / Nekoray или скачайте файл.</p>
+    </div>
+    <div class="sub-actions">
+      <button class="btn btn-primary" id="copySubBase64">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Копировать подписку
+      </button>
+      <button class="btn btn-outline" id="downloadSub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Скачать .txt
+      </button>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM -->
+  <div class="add-block">
+    <div style="flex:1; min-width:200px;">
+      <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Добавить свой ключ</div>
+      <div style="font-size:12px; color:var(--muted);">vless:// · vmess:// · trojan:// · ss://</div>
+    </div>
+    <input type="text" id="customInput" placeholder="Вставьте ключ..." />
+    <button class="btn btn-primary" id="addBtn">Добавить</button>
+    <button class="btn btn-outline" id="clearBtn" style="display:none; color:var(--danger); border-color:rgba(255,92,122,0.3);">Очистить</button>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search" placeholder="Поиск по стране, городу или типу..." />
+    </div>
+    <div class="stat-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span id="count">0 серверов</span>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid" id="grid"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    Beluga VPN © 2026 • Xray + VLESS Reality + XHTTP/TCP/WS/gRPC + Trojan
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="modalTitle">QR-код</h3>
+    <p id="modalSub">Отсканируйте в приложении</p>
+    <div id="qrcode"></div>
+    <button class="btn btn-primary" id="modalCopy">Копировать ссылку</button>
+    <button class="btn btn-outline" id="modalClose">Закрыть</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+  <span id="toastText">Скопировано</span>
+</div>
+
+<script>
+// ============================================================
+// ДАННЫЕ СЕРВЕРОВ (без дубликатов)
+// ============================================================
+const UUID = "f8d52ece-fad4-478d-875d-df6eed3befa7";
+
+const builtInServers = [
+  // ----- Германия -----
+  { tag:"de", name:"Германия", flag:"🇩🇪", country:"Германия", city:"XHTTP · Reality", addr:"de-b2.pythonmakemigreat.wiki", port:61374,
+    net:"xhttp", flow:"", sni:"de-b2.pythonmakemigreat.wiki", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"safari",
+    xhttp:{ mode:"packet-up", host:"de-b2.pythonmakemigreat.wiki", path:"/" }, uuid:UUID },
+  { tag:"de-2", name:"Германия #2", flag:"🇩🇪", country:"Германия", city:"TCP · Reality", addr:"de-b2.pythonmakemigreat.wiki", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"de-b2.pythonmakemigreat.wiki", pbk:"5fkwwCKZzMsE6Eb_b3iqluu-1AWIfnYl-p0N3EL9Al8", sid:"1b21fca2edd3872b", fp:"firefox", uuid:UUID },
+  { tag:"de-ws", name:"Германия #3", flag:"🇩🇪", country:"Германия", city:"WS · TLS", addr:"13.143.180.237", port:443,
+    net:"ws", path:"/media/ws/", sni:"titanrollout.nemoi-self.co.uk", fp:"firefox", alpn:[], tls:true,
+    uuid:"94817075-aa24-4123-b092-ddd86ec788d1" },
+  { tag:"de-grpc", name:"Германия #4", flag:"🇩🇪", country:"Германия", city:"gRPC · Reality", addr:"201.8.81.60", port:2053,
+    net:"grpc", serviceName:"rtgrpc", sni:"ch.raytun.xyz", pbk:"4ph4kuU6dETucB0GrJQdNYjpDz2V-q0x5OHJ_lYwuzo", sid:"0991bbfa02923696", fp:"firefox", spiderX:"/",
+    uuid:"ce7a74f9-5f0c-401a-85e8-609400e84919" },
+  { tag:"de-grpc2", name:"Германия #5", flag:"🇩🇪", country:"Германия", city:"gRPC · TLS", addr:"72.56.35.148", port:9473,
+    net:"grpc", serviceName:"grpc", sni:"de.dotameridian.com", fp:"edge", alpn:["h2"], tls:true,
+    uuid:"aa8b8a41-9590-4241-9c6e-724e9ad0adb9" },
+
+  // ----- Нидерланды -----
+  { tag:"nl", name:"Нидерланды", flag:"🇳🇱", country:"Нидерланды", city:"XHTTP · Reality", addr:"nl-s-2-b1.pythonmakemigreat.wiki", port:61374,
+    net:"xhttp", flow:"", sni:"nl-s-2-b1.pythonmakemigreat.wiki", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"firefox",
+    xhttp:{ mode:"packet-up", host:"nl-s-1.pythonmakemigreat.wiki", path:"/" }, uuid:UUID },
+  { tag:"nl-2", name:"Нидерланды #2", flag:"🇳🇱", country:"Нидерланды", city:"TCP · Reality", addr:"nl-s-2-b1.pythonmakemigreat.wiki", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"nl-s-2-b1.pythonmakemigreat.wiki", pbk:"ZqVz1kWNxh_5zQ5PPkoPHoaXQOvppM0ZyIo8uKp2dCg", sid:"a3565610aa574a6e", fp:"firefox", uuid:UUID },
+
+  // ----- Польша -----
+  { tag:"pl", name:"Польша", flag:"🇵🇱", country:"Польша", city:"XHTTP · Reality", addr:"pl-b1.golangwikito.cfd", port:61374,
+    net:"xhttp", flow:"", sni:"pl-b1.golangwikito.cfd", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"", fp:"firefox",
+    xhttp:{ mode:"packet-up", host:"pl-b1.golangwikito.cfd", path:"/" }, uuid:UUID },
+  { tag:"pl-2", name:"Польша #2", flag:"🇵🇱", country:"Польша", city:"TCP · Reality", addr:"pl-b1.golangwikito.cfd", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"pl-b1.golangwikito.cfd", pbk:"DsTVLCehsKvfFGtNZU5leKOLTlEp28qeifHYtRKOFwg", sid:"acccaaaa9f72147d", fp:"firefox", uuid:UUID },
+  { tag:"pl-1n", name:"Польша #3", flag:"🇵🇱", country:"Польша", city:"TCP · Reality", addr:"171.22.134.150", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"rumos3.sky-vault.top", pbk:"_KTsOFhGnC0W28ZqO8_FApozMp7tJ9cVBTLKLAA_OR0", sid:"ae64c9b46bff174a", fp:"firefox", spiderX:"/",
+    uuid:"ac073542-8abe-4126-b391-e355055d6c8a" },
+  { tag:"pl-2n", name:"Польша #4", flag:"🇵🇱", country:"Польша", city:"WS · TLS", addr:"185.178.208.140", port:443,
+    net:"ws", path:"/api/v2/client/session/connect", sni:"git.fosonmine.site", fp:"firefox", alpn:["http/1.1"], tls:true,
+    uuid:"548ede1c-2305-41ec-a50e-e088d2ec8dd2" },
+
+  // ----- Финляндия -----
+  { tag:"fi", name:"Финляндия", flag:"🇫🇮", country:"Финляндия", city:"XHTTP · Reality", addr:"fi-b2.golangwikito.cfd", port:61374,
+    net:"xhttp", flow:"", sni:"fi-b2.golangwikito.cfd", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"", fp:"firefox",
+    xhttp:{ mode:"packet-up", host:"fi-b2.golangwikito.cfd", path:"/" }, uuid:UUID },
+  { tag:"fi-2", name:"Финляндия #2", flag:"🇫🇮", country:"Финляндия", city:"TCP · Reality", addr:"fi-b2.golangwikito.cfd", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"fi-b2.golangwikito.cfd", pbk:"ZqVz1kWNxh_5zQ5PPkoPHoaXQOvppM0ZyIo8uKp2dCg", sid:"a3565610aa574a6e", fp:"safari", uuid:UUID },
+  { tag:"fi-mars", name:"Финляндия #3", flag:"🇫🇮", country:"Финляндия", city:"Trojan · gRPC", addr:"170.168.5.44", port:8228,
+    proto:"trojan", password:"d6moXtTnhhrjp1MPGdq8LDtHETV73csB",
+    net:"grpc", serviceName:"trgrpc", sni:"msl-fl-100.marshonet.store", fp:"edge", alpn:["h2"], tls:true },
+
+  // ----- США -----
+  { tag:"fl", name:"США", flag:"🇺🇸", country:"США", city:"XHTTP · Reality", addr:"fl-b3.golangwikito.cfd", port:61374,
+    net:"xhttp", flow:"", sni:"fl-b3.golangwikito.cfd", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"safari",
+    xhttp:{ mode:"packet-up", host:"fl-b3.golangwikito.cfd", path:"/" }, uuid:UUID },
+  { tag:"us-04", name:"США #2", flag:"🇺🇸", country:"США", city:"TCP · Reality", addr:"83.141.94.59", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"ne001d.yandexdisc.xyz", pbk:"l8r5MDJO630EYRxFjOLG8DpYS9mKScmMFowjj-WcLjY", sid:"", fp:"firefox", spiderX:"/",
+    uuid:"356209a2-03d7-4c14-b5b1-1ca1fb9ef671", glushilka:true },
+
+  // ----- Швеция -----
+  { tag:"se", name:"Швеция", flag:"🇸🇪", country:"Швеция", city:"XHTTP · Reality", addr:"se-b1.golangwikito.cfd", port:61374,
+    net:"xhttp", flow:"", sni:"se-b1.golangwikito.cfd", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"firefox",
+    xhttp:{ mode:"packet-up", host:"se-b1.golangwikito.cfd", path:"/" }, uuid:UUID },
+  { tag:"se-2", name:"Швеция #2", flag:"🇸🇪", country:"Швеция", city:"TCP · Reality", addr:"se-b1.golangwikito.cfd", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"se-b1.golangwikito.cfd", pbk:"Kb8SsVPprs46BJSUNp5JvWLI-TFEiHmlBOXLQd37Glg", sid:"c9cf45cddb319c23", fp:"firefox", uuid:UUID },
+
+  // ----- Чехия -----
+  { tag:"cz", name:"Чехия", flag:"🇨🇿", country:"Чехия", city:"XHTTP · Reality", addr:"cz-b1.pythonmakemigreat.wiki", port:61374,
+    net:"xhttp", flow:"", sni:"cz-b1.pythonmakemigreat.wiki", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"safari",
+    xhttp:{ mode:"packet-up", host:"cz-b1.pythonmakemigreat.wiki", path:"/" }, uuid:UUID },
+  { tag:"cz-2", name:"Чехия #2", flag:"🇨🇿", country:"Чехия", city:"TCP · Reality", addr:"cz-b1.pythonmakemigreat.wiki", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"cz-b1.pythonmakemigreat.wiki", pbk:"YElt1bioVqHB6VIEFCqqiKFm9eLd2W8R8aqZAkkvUHg", sid:"71d3e27e8115fab1", fp:"safari", uuid:UUID },
+
+  // ----- Франция -----
+  { tag:"fr", name:"Франция", flag:"🇫🇷", country:"Франция", city:"XHTTP · Reality", addr:"fr-b2.golangwikito.cfd", port:61374,
+    net:"xhttp", flow:"", sni:"fr-b2.golangwikito.cfd", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"40a4b9403abe554c", fp:"safari",
+    xhttp:{ mode:"packet-up", host:"fr-b2.golangwikito.cfd", path:"/" }, uuid:UUID },
+  { tag:"fr-2", name:"Франция #2", flag:"🇫🇷", country:"Франция", city:"TCP · Reality", addr:"fr-b2.golangwikito.cfd", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"fr-b2.golangwikito.cfd", pbk:"isYQuhKDrgc7IQ7G0LHywFnt57wffrkZ-er18DkVsBA", sid:"387e0dc7fea61dc4", fp:"safari", uuid:UUID },
+  { tag:"fr-01", name:"Франция #3", flag:"🇫🇷", country:"Франция", city:"TCP · Reality", addr:"95.133.247.20", port:8443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"fr.atlanta-api.com", pbk:"dJqaQL_kSl2DFR7Dx3igZXhPuw1uW9d7XejtyYSvkGg", sid:"aaa2ba7d45c12957", fp:"edge", spiderX:"/v/7zpcwottodxve",
+    uuid:"6e7074b7-1af9-441d-9e01-2364e3eb8460", glushilka:true },
+
+  // ----- Эстония -----
+  { tag:"ee", name:"Эстония", flag:"🇪🇪", country:"Эстония", city:"XHTTP · Reality", addr:"ee-b1.pythonmakemigreat.wiki", port:61374,
+    net:"xhttp", flow:"", sni:"ee-b1.pythonmakemigreat.wiki", pbk:"QrNs0ew7snHqLfpVXS9RAhlRzgAzzGZK9fXmDcx9xHI", sid:"", fp:"firefox",
+    xhttp:{ mode:"packet-up", host:"ee-b1.pythonmakemigreat.wiki", path:"/" }, uuid:UUID },
+  { tag:"ee-2", name:"Эстония #2", flag:"🇪🇪", country:"Эстония", city:"TCP · Reality", addr:"ee-b1.pythonmakemigreat.wiki", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"ee-b1.pythonmakemigreat.wiki", pbk:"lqtZwWjlEE8Sx1ayGSlEZETEAC33mxHWbf-Py8mgrEc", sid:"aad78d499783bb30", fp:"safari", uuid:UUID },
+
+  // ----- Австрия -----
+  { tag:"at-01", name:"Австрия", flag:"🇦🇹", country:"Австрия", city:"TCP · Reality", addr:"109.73.206.122", port:2443,
+    net:"tcp", flow:"", sni:"s2.slimerancher.pro", pbk:"ebqnMco0yHnI3DLE_BfTTBbl6CRATn_c6sSw3D8VoG8", sid:"35c028d9d9de", fp:"firefox", spiderX:"/",
+    uuid:"17dfe571-253a-4ad5-acb7-1c40e2692249", glushilka:true },
+  { tag:"at-auto", name:"Австрия #2", flag:"🇦🇹", country:"Австрия", city:"Trojan · TCP", addr:"151.115.101.137", port:443,
+    proto:"trojan", password:"y7crJUuoHQHxwuAbhPwAEcM8J_A4VG0s",
+    net:"tcp", sni:"static.24ip.me", fp:"firefox", alpn:["h2","http/1.1"], tls:true },
+
+  // ----- Италия -----
+  { tag:"it-01", name:"Италия", flag:"🇮🇹", country:"Италия", city:"gRPC · Reality", addr:"195.58.46.215", port:443,
+    net:"grpc", serviceName:"livestreamcontent", sni:"node43.lmdscdn.ru", pbk:"PVlnR_I9tZ8hKhOHW6ySpSofhsaShcBQ_JV2-0TePVA", sid:"dbbde288f90ad347", fp:"firefox", spiderX:"/",
+    uuid:"bbbcb2d4-dad2-4a3f-a359-fb628e038cf7", glushilka:true },
+
+  // ----- Казахстан -----
+  { tag:"kz-01", name:"Казахстан", flag:"🇰🇿", country:"Казахстан", city:"TCP · Reality", addr:"95.57.50.159", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"kz3.sky-vault.top", pbk:"_KTsOFhGnC0W28ZqO8_FApozMp7tJ9cVBTLKLAA_OR0", sid:"ae64c9b46bff174a", fp:"firefox", spiderX:"/",
+    uuid:"ac073542-8abe-4126-b391-e355055d6c8a", glushilka:true },
+
+  // ----- Турция -----
+  { tag:"tr-01", name:"Турция", flag:"🇹🇷", country:"Турция", city:"TCP · Reality", addr:"198.105.123.53", port:2083,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"tajomk.co.uk", pbk:"5vA8j4TqM3oC_Y0ot3ZM5ZtvGAm2y6xWKtwgFi7fhXU", sid:"8f1672adae6b9a11", fp:"firefox", spiderX:"/",
+    uuid:"b56a7590-d6fc-461f-8bbf-bbaa02e33747", glushilka:true },
+
+  // ----- Великобритания -----
+  { tag:"gb-01", name:"Великобритания", flag:"🇬🇧", country:"Великобритания", city:"WS · TLS", addr:"94.139.255.172", port:443,
+    net:"ws", path:"/cart/sync/WJ-qZ4d46nTn", sni:"genconsult.cc", fp:"edge", alpn:["http/1.1"], tls:true,
+    uuid:"560f01c1-de0a-4919-a2fe-a0ba6dd33136", glushilka:true },
+
+  // ----- Швейцария (бывший дубль se/pl) -----
+  { tag:"ch-auto", name:"Швейцария", flag:"🇨🇭", country:"Швейцария", city:"WS · TLS", addr:"160.5.219.150", port:8443,
+    net:"ws", path:"/edge/v1/connect", sni:"vk111-edge.maxleshax.icu", fp:"firefox", alpn:["http/1.1"], tls:true,
+    uuid:"4a29f1a9-34d0-45a6-b13d-2d4fa5d203e6" },
+
+  // ----- Россия -----
+  { tag:"ru-17", name:"Россия #17", flag:"🇷🇺", country:"Россия", city:"WS · TLS", addr:"141.193.213.20", port:2083,
+    net:"ws", path:"", sni:"kAmRaN04-QmWtLv-2.kAmRaN-04.wOrKeRs.dEv", fp:"firefox", alpn:[], tls:true,
+    uuid:"c942414d-8760-45c2-b654-bf09c151560e", glushilka:true },
+  { tag:"ru-11", name:"Россия #11", flag:"🇷🇺", country:"Россия", city:"TCP · Reality", addr:"api.troyinc.tech", port:443,
+    net:"tcp", flow:"xtls-rprx-vision", sni:"api.troyinc.tech", pbk:"HAa7kh5Q2fGd79w4-RwvDRWvEpDZlXkCCE_ZicLwMWg", sid:"abaa", fp:"firefox", spiderX:"/",
+    uuid:"11f09daa-9895-49a3-b296-f2c636fa0c11", glushilka:true },
+];
+
+// ============================================================
+// КАСТОМНЫЕ КЛЮЧИ (localStorage)
+// ============================================================
+const LS_KEY = "vpn_custom_keys_v2";
+function loadCustom(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"[]"); }catch(e){ return []; } }
+function saveCustom(list){ localStorage.setItem(LS_KEY, JSON.stringify(list)); }
+let customKeys = loadCustom();
+
+// ============================================================
+// ГЕНЕРАЦИЯ ССЫЛОК
+// ============================================================
+function getLabel(s){ return encodeURIComponent(s.name || s.country); }
+
+function buildVlessURI(s){
+  const uuid = s.uuid || UUID;
+  const p = new URLSearchParams();
+  p.set("encryption","none"); p.set("security","reality"); p.set("sni", s.sni);
+  p.set("fp", s.fp); p.set("pbk", s.pbk);
+  if(s.sid) p.set("sid", s.sid);
+  if(s.spiderX) p.set("spx", s.spiderX);
+  p.set("type", s.net);
+  if(s.net === "tcp"){
+    if(s.flow) p.set("flow", s.flow);
+    p.set("headerType","none");
+  } else if(s.net === "xhttp"){
+    p.set("path", s.xhttp.path); p.set("mode", s.xhttp.mode);
+    if(s.xhttp.host) p.set("host", s.xhttp.host);
+  }
+  return `vless://${uuid}@${s.addr}:${s.port}?${p.toString()}#${getLabel(s)}`;
+}
+
+function buildTrojanURI(s){
+  const p = new URLSearchParams();
+  p.set("security","tls"); p.set("sni", s.sni); p.set("fp", s.fp);
+  if(s.alpn && s.alpn.length) p.set("alpn", s.alpn.join(","));
+  p.set("type", s.net);
+  if(s.net === "grpc"){ p.set("serviceName", s.serviceName); p.set("mode","gun"); }
+  return `trojan://${encodeURIComponent(s.password)}@${s.addr}:${s.port}?${p.toString()}#${getLabel(s)}`;
+}
+
+function buildVLESSwsURI(s){
+  const uuid = s.uuid || UUID;
+  const p = new URLSearchParams();
+  p.set("encryption","none"); p.set("security","tls"); p.set("sni", s.sni); p.set("fp", s.fp);
+  if(s.alpn && s.alpn.length) p.set("alpn", s.alpn.join(","));
+  p.set("type","ws"); p.set("path", s.path || "/");
+  return `vless://${uuid}@${s.addr}:${s.port}?${p.toString()}#${getLabel(s)}`;
+}
+
+function buildGrpcVlessReality(s){
+  const uuid = s.uuid || UUID;
+  const p = new URLSearchParams();
+  p.set("encryption","none"); p.set("security","reality"); p.set("sni", s.sni);
+  p.set("fp", s.fp); p.set("pbk", s.pbk);
+  if(s.sid) p.set("sid", s.sid);
+  if(s.spiderX) p.set("spx", s.spiderX);
+  p.set("type","grpc"); p.set("serviceName", s.serviceName); p.set("mode","gun");
+  return `vless://${uuid}@${s.addr}:${s.port}?${p.toString()}#${getLabel(s)}`;
+}
+
+function buildGrpcVlessTLS(s){
+  const uuid = s.uuid || UUID;
+  const p = new URLSearchParams();
+  p.set("encryption","none"); p.set("security","tls"); p.set("sni", s.sni); p.set("fp", s.fp);
+  if(s.alpn && s.alpn.length) p.set("alpn", s.alpn.join(","));
+  p.set("type","grpc"); p.set("serviceName", s.serviceName); p.set("mode","gun");
+  return `vless://${uuid}@${s.addr}:${s.port}?${p.toString()}#${getLabel(s)}`;
+}
+
+function buildServerURI(s){
+  if(s.proto === "trojan") return buildTrojanURI(s);
+  if(s.net === "ws" && s.tls) return buildVLESSwsURI(s);
+  if(s.net === "grpc" && s.pbk) return buildGrpcVlessReality(s);
+  if(s.net === "grpc" && s.tls) return buildGrpcVlessTLS(s);
+  return buildVlessURI(s);
+}
+
+// ============================================================
+// РЕНДЕР
+// ============================================================
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const searchEl = document.getElementById('search');
+const clearBtn = document.getElementById('clearBtn');
+
+function allServers(){ return [...builtInServers, ...customKeys]; }
+
+function render(filter=""){
+  const q = filter.toLowerCase().trim();
+  const all = allServers();
+  const list = all.filter(s => {
+    if(!q) return true;
+    const hay = [s.tag, s.name, s.country, s.city, s.addr, s.net, s.proto||""].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  grid.innerHTML = list.map(s => {
+    const isCustom = s.__custom;
+    const realIdx = all.indexOf(s);
+    const cardCls = isCustom ? "custom" : (s.glushilka ? " glushilka" : "");
+    const badge = isCustom ? '<span class="srv-badge badge-custom">Свой</span>' 
+                 : (s.glushilka ? '<span class="srv-badge badge-glushilka">Глушилка</span>' : '');
+
+    if(isCustom){
+      const proto = (s.raw.split("://")[0] || "key").toUpperCase();
+      return `
+        <div class="srv${cardCls}" data-idx="${realIdx}">
+          ${badge}
+          <div class="srv-head">
+            <span class="flag">🔑</span>
+            <div>
+              <div class="srv-name">${escapeHtml(s.name || "Свой ключ")}</div>
+              <div class="srv-meta">${escapeHtml(s.raw.slice(0,40))}…</div>
+            </div>
+          </div>
+          <div class="srv-tags"><span class="tag">${proto}</span></div>
+          <div class="srv-actions">
+            <button class="btn-icon" data-copy="${realIdx}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Копировать
+            </button>
+            <button class="btn-icon" data-qr="${realIdx}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/></svg>
+              QR
+            </button>
+            <button class="btn-del" data-del="${realIdx}">✕</button>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="srv${cardCls}" data-idx="${realIdx}">
+        ${badge}
+        <div class="srv-head">
+          <span class="flag">${s.flag}</span>
+          <div style="flex:1; min-width:0;">
+            <div class="srv-name">${s.name}</div>
+            <div class="srv-meta">${s.addr}:${s.port}</div>
+          </div>
+        </div>
+        <div class="srv-tags">
+          <span class="tag ${s.net}">${s.net.toUpperCase()}</span>
+          ${s.flow ? `<span class="tag">${s.flow}</span>` : ''}
+          ${s.proto ? `<span class="tag">${s.proto.toUpperCase()}</span>` : ''}
+        </div>
+        <div class="srv-actions">
+          <button class="btn-icon" data-copy="${realIdx}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Копировать
+          </button>
+          <button class="btn-icon" data-qr="${realIdx}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/></svg>
+            QR
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  countEl.textContent = `${list.length} из ${all.length} серверов`;
+  clearBtn.style.display = customKeys.length ? "inline-flex" : "none";
+  
+  // Подключаем эффект следования мыши для карточек
+  document.querySelectorAll('.srv').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    });
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function getURIByIndex(idx){
+  const s = allServers()[idx];
+  if(!s) return "";
+  return s.__custom ? s.raw : buildServerURI(s);
+}
+
+// ============================================================
+// УВЕДОМЛЕНИЯ (TOAST)
+// ============================================================
+let toastTimer;
+function showToast(text){
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = text;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// КОПИРОВАНИЕ / QR
+// ============================================================
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    return true;
+  }
+}
+
+grid.addEventListener('click', async (e) => {
+  const copyBtn = e.target.closest('[data-copy]');
+  const qrBtn = e.target.closest('[data-qr]');
+  const delBtn = e.target.closest('[data-del]');
+
+  if(copyBtn){
+    await copyText(getURIByIndex(+copyBtn.dataset.copy));
+    copyBtn.classList.add('ok');
+    setTimeout(() => copyBtn.classList.remove('ok'), 1400);
+    showToast('Ссылка скопирована');
+  }
+  if(qrBtn) openQR(getURIByIndex(+qrBtn.dataset.qr));
+  if(delBtn){
+    const s = allServers()[+delBtn.dataset.del];
+    if(s && s.__custom){
+      const ci = customKeys.findIndex(k => k.raw === s.raw);
+      if(ci >= 0){ customKeys.splice(ci, 1); saveCustom(customKeys); render(searchEl.value); showToast('Ключ удалён'); }
+    }
+  }
+});
+
+// ============================================================
+// QR MODAL
+// ============================================================
+const modalBg = document.getElementById('modalBg');
+const qrcodeEl = document.getElementById('qrcode');
+const modalTitle = document.getElementById('modalTitle');
+const modalSub = document.getElementById('modalSub');
+const modalCopy = document.getElementById('modalCopy');
+const modalClose = document.getElementById('modalClose');
+let currentQRText = "";
+
+function openQR(uri){
+  currentQRText = uri;
+  modalTitle.textContent = "QR-код";
+  modalSub.textContent = uri.slice(0, 50) + "…";
+  qrcodeEl.innerHTML = "";
+  new QRCode(qrcodeEl, {
+    text: uri, width: 240, height: 240,
+    colorDark: "#060814", colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.L
+  });
+  modalBg.classList.add('open');
+}
+modalClose.addEventListener('click', () => modalBg.classList.remove('open'));
+modalBg.addEventListener('click', (e) => { if(e.target === modalBg) modalBg.classList.remove('open'); });
+modalCopy.addEventListener('click', async () => {
+  await copyText(currentQRText);
+  showToast('Ссылка скопирована');
+});
+
+// ============================================================
+// ДОБАВЛЕНИЕ СВОИХ КЛЮЧЕЙ
+// ============================================================
+document.getElementById('addBtn').addEventListener('click', () => {
+  const input = document.getElementById('customInput');
+  const val = input.value.trim();
+  if(!val) return;
+  if(!/^(vless|vmess|trojan|ss|socks|hysteria2?|tuic):\/\//i.test(val)){
+    showToast('Неверный формат ключа'); return;
+  }
+  let name = "";
+  const hashIdx = val.indexOf("#");
+  if(hashIdx >= 0){ try{ name = decodeURIComponent(val.slice(hashIdx+1)); }catch(e){ name = val.slice(hashIdx+1); } }
+  if(!name){ const m = val.match(/@([^:\/?#]+)/); name = m ? m[1] : val.split("://")[0].toUpperCase() + " key"; }
+  if(customKeys.some(k => k.raw === val)){ showToast('Этот ключ уже добавлен'); return; }
+  customKeys.push({ raw: val, name, __custom: true });
+  saveCustom(customKeys);
+  input.value = "";
+  render(searchEl.value);
+  showToast('Ключ добавлен');
+});
+document.getElementById('customInput').addEventListener('keydown', (e) => {
+  if(e.key === "Enter") document.getElementById('addBtn').click();
+});
+clearBtn.addEventListener('click', () => {
+  if(confirm("Удалить все добавленные ключи?")){
+    customKeys = []; saveCustom(customKeys); render(searchEl.value); showToast('Все ключи удалены');
+  }
+});
+
+// ============================================================
+// ПОДПИСКА
+// ============================================================
+function allURIs(){
+  return allServers().map(s => s.__custom ? s.raw : buildServerURI(s));
+}
+function toBase64(str){ return btoa(unescape(encodeURIComponent(str))); }
+
+document.getElementById('copySubBase64').addEventListener('click', async () => {
+  await copyText(toBase64(allURIs().join("\n")));
+  showToast('Подписка Beluga VPN скопирована');
+});
+document.getElementById('downloadSub').addEventListener('click', () => {
+  const blob = new Blob([allURIs().join("\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "BelugaVPN.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Файл скачан');
+});
+
+// ============================================================
+// ПОИСК
+// ============================================================
+searchEl.addEventListener('input', (e) => render(e.target.value));
+
+// Инициализация
+render();
+</script>
+</body>
+  </html>
